@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigBasket - Online Grocery Shopping & Supermarket</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bb: {
+                            green: '#84c225',
+                            greenDark: '#6ea61b',
+                            greenLight: '#f4f9eb',
+                            charcoal: '#333333',
+                            orange: '#e42526',
+                            border: '#e8e8e8',
+                            grayBg: '#f6f6f6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9f9f9;
+        }
+        /* Hide scrollbar for category slider */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Custom scrollbar for active drawer elements */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cccccc;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #84c225;
+        }
+    </style>
+</head>
+<body class="text-bb-charcoal min-h-screen flex flex-col antialiased">
+
+    <!-- Top Alert Bar -->
+    <div class="bg-bb-charcoal text-white text-xs py-2 px-4 text-center font-medium">
+        🎉 Mega Grocery Savings: Save up to 50% + <span class="text-bb-green font-bold">FREE Delivery</span> on orders above ₹499!
+    </div>
+
+    <!-- Main Navigation Header -->
+    <header class="bg-white sticky top-0 z-40 border-b border-bb-border shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-4">
+                
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-6">
+                    <div onclick="resetAllFilters()" class="cursor-pointer flex items-center gap-1.5">
+                        <div class="bg-bb-green text-white font-extrabold px-3 py-1.5 rounded-lg text-xl sm:text-2xl tracking-tight flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-basket-shopping text-white"></i>
+                            <span>bigbasket</span>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-400 self-end mb-1 uppercase tracking-widest hidden sm:inline">Concept</span>
+                    </div>
+
+                    <!-- Pincode/Location Indicator Trigger -->
+                    <button onclick="toggleLocationModal(true)" class="hidden md:flex items-center gap-2 bg-bb-grayBg border border-bb-border rounded-lg px-3 py-2 text-xs hover:border-bb-green transition-all text-left">
+                        <i class="fa-solid fa-location-dot text-bb-green text-sm"></i>
+                        <div>
+                            <p class="text-[9px] text-gray-400 font-semibold uppercase leading-none">Deliver to</p>
+                            <p class="font-bold text-gray-700 leading-tight" id="display-location">Bengaluru, 560001</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-400 text-[10px] ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Desktop Search Bar -->
+                <div class="flex-1 max-w-lg relative hidden lg:block">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
+                    </span>
+                    <input type="text" id="desktop-search" oninput="handleSearch(this.value)" placeholder="Search for Fresh Fruits, Atta, Milk, Dal, Snacks..." class="w-full bg-bb-grayBg border border-gray-300 rounded-lg pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-bb-green focus:bg-white transition-all">
+                </div>
+
+                <!-- Action Hub icons -->
+                <div class="flex items-center gap-5 sm:gap-7">
+                    <!-- Partner Farmer Portal -->
+                    <button onclick="togglePartnerModal(true)" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-bb-green transition-all">
+                        <i class="fa-solid fa-tractor text-bb-green text-base"></i>
+                        <span>Farmer/Partner Hub</span>
+                    </button>
+
+                    <!-- User Account Dropdown -->
+                    <div class="relative group">
+                        <button class="flex items-center gap-1 text-xs font-semibold text-gray-600 hover:text-bb-green transition-all py-1">
+                            <i class="fa-regular fa-user text-lg text-gray-500"></i>
+                            <span class="hidden md:inline">My Account</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 hidden md:inline"></i>
+                        </button>
+                        <!-- Simulated Profile Menu -->
+                        <div class="absolute right-0 top-full mt-2 w-52 bg-white border border-bb-border rounded-xl shadow-xl py-2 hidden group-hover:block z-50">
+                            <div class="px-4 py-2 border-b border-bb-border">
+                                <p class="font-bold text-gray-800 text-xs">Welcome Guest!</p>
+                                <p class="text-[10px] text-gray-400">Manage orders & grocery list</p>
+                            </div>
+                            <a href="#" class="block px-4 py-2 text-xs hover:bg-bb-greenLight hover:text-bb-green font-medium text-gray-700">My Basket Orders</a>
+                            <a href="#" onclick="togglePartnerModal(true)" class="block px-4 py-2 text-xs hover:bg-bb-greenLight hover:text-bb-green font-medium text-gray-700">Farmer Onboarding</a>
+                            <a href="#" onclick="toggleLocationModal(true)" class="block px-4 py-2 text-xs hover:bg-bb-greenLight hover:text-bb-green font-medium text-gray-700 font-semibold text-bb-green">Change Pincode</a>
+                        </div>
+                    </div>
+
+                    <!-- Cart Trigger button with total pricing summary -->
+                    <button onclick="toggleCartDrawer(true)" class="bg-bb-green hover:bg-bb-greenDark text-white px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2.5 transition-all shadow-md relative">
+                        <div class="relative">
+                            <i class="fa-solid fa-cart-shopping text-base"></i>
+                            <span id="cart-badge" class="absolute -top-3 -right-3 bg-bb-orange text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[18px] text-center hidden">0</span>
+                        </div>
+                        <div class="text-left text-xs font-semibold hidden sm:block">
+                            <p class="text-[9px] text-white/80 leading-none">Your Basket</p>
+                            <p class="leading-tight" id="cart-top-total">₹0.00</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar & Deliver location line -->
+            <div class="flex flex-col gap-2 lg:hidden">
+                <div class="relative w-full">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs"></i>
+                    </span>
+                    <input type="text" id="mobile-search" oninput="handleSearch(this.value)" placeholder="Search 20,000+ groceries..." class="w-full bg-bb-grayBg border border-gray-300 rounded-lg pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-bb-green focus:bg-white transition-all">
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-gray-500 font-medium px-1">
+                    <span onclick="toggleLocationModal(true)" class="cursor-pointer hover:text-bb-green flex items-center gap-1">
+                        <i class="fa-solid fa-location-dot text-bb-green"></i> Deliver to: <strong class="text-gray-700" id="display-location-mobile">Bengaluru - 560001</strong> <i class="fa-solid fa-caret-down"></i>
+                    </span>
+                    <span onclick="togglePartnerModal(true)" class="cursor-pointer hover:text-bb-green text-bb-green font-semibold">
+                        <i class="fa-solid fa-tractor"></i> Partner Hub
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Super Category Row -->
+        <nav class="bg-bb-charcoal text-white overflow-x-auto whitespace-nowrap scrollbar-hide text-xs font-semibold border-t border-white/5">
+            <div class="max-w-7xl mx-auto px-4 flex justify-start items-center">
+                <button onclick="selectCategory('All')" class="category-nav-btn py-3 px-4 hover:bg-white/10 text-bb-green transition-all border-b-2 border-bb-green" id="cat-btn-All">All Categories</button>
+                <button onclick="selectCategory('Fruits & Vegetables')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Fruits-Vegetables">Fruits & Vegetables</button>
+                <button onclick="selectCategory('Foodgrains, Oils & Masalas')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Foodgrains">Foodgrains & Oils</button>
+                <button onclick="selectCategory('Dairy & Bakery')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Dairy">Dairy & Bakery</button>
+                <button onclick="selectCategory('Snacks & Branded Foods')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Snacks">Snacks & Beverages</button>
+                <button onclick="selectCategory('Cleaning & Household')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Household">Cleaning & Household</button>
+                <button onclick="selectCategory('Baby Care')" class="category-nav-btn py-3 px-4 hover:bg-white/10 transition-all border-b-2 border-transparent" id="cat-btn-Baby">Baby Care</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Body Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- BigBasket Promotional Banner Slideshow -->
+        <section class="mb-8 relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#214c11] to-[#407a21] text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md border border-black/10">
+            <div class="space-y-4 max-w-xl">
+                <span class="inline-flex items-center gap-1.5 bg-bb-green text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-widest">
+                    ⚡ Fresh Delivery Guarantee
+                </span>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                    Your Daily Groceries <br><span class="text-bb-green">Delivered Fresh & Safe!</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">
+                    Sourced directly from partner farmers, handpicked with double-washing, and dispatched under strict cold chain networks within 3 hours.
+                </p>
+                
+                <!-- Trust Badges -->
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <div class="bg-black/20 border border-white/10 rounded-xl px-3 py-1.5 flex items-center gap-2 text-[11px] font-semibold">
+                        <i class="fa-solid fa-heart-circle-check text-bb-green"></i> 100% Quality Checked
+                    </div>
+                    <div class="bg-black/20 border border-white/10 rounded-xl px-3 py-1.5 flex items-center gap-2 text-[11px] font-semibold">
+                        <i class="fa-solid fa-clock-rotate-left text-bb-green"></i> On-Time Guarantee
+                    </div>
+                    <div class="bg-black/20 border border-white/10 rounded-xl px-3 py-1.5 flex items-center gap-2 text-[11px] font-semibold">
+                        <i class="fa-solid fa-hand-holding-dollar text-bb-green"></i> No-Questions Return
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Graphic Illustration mockup / Unsplash vegetable basket -->
+            <div class="relative w-full md:w-80 h-48 md:h-64 flex-shrink-0 rounded-xl overflow-hidden shadow-lg border-2 border-white/20">
+                <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=500" alt="Fresh Groceries" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3">
+                    <p class="text-[10px] font-bold text-white uppercase tracking-wider">Direct from Farmer Partners</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bubble Quick Categories Slider -->
+        <section class="mb-8">
+            <h2 class="text-sm font-extrabold uppercase text-gray-400 tracking-wider mb-4 flex items-center justify-between">
+                <span>Shop by Popular Departments</span>
+                <span class="text-xs text-bb-green font-semibold">Swipe to explore →</span>
+            </h2>
+            <div class="flex gap-4 overflow-x-auto pb-2.5 scrollbar-hide">
+                
+                <div onclick="selectCategory('Fruits & Vegetables')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1610832958506-ee5633619144?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Fruits & Veg</span>
+                </div>
+
+                <div onclick="selectCategory('Foodgrains, Oils & Masalas')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1596450514735-2d4537f4335c?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Oils & Grains</span>
+                </div>
+
+                <div onclick="selectCategory('Dairy & Bakery')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Dairy & Eggs</span>
+                </div>
+
+                <div onclick="selectCategory('Snacks & Branded Foods')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Snacks</span>
+                </div>
+
+                <div onclick="selectCategory('Cleaning & Household')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Household</span>
+                </div>
+
+                <div onclick="selectCategory('Baby Care')" class="flex flex-col items-center gap-2 cursor-pointer min-w-[90px] group">
+                    <div class="w-16 h-16 rounded-full bg-white border-2 border-bb-border group-hover:border-bb-green group-hover:shadow-md overflow-hidden transition-all flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&q=80&w=150" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs font-bold text-gray-600 text-center group-hover:text-bb-green transition-colors">Baby Care</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Product Finder Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Sidebar Desktop Filters -->
+            <aside class="lg:col-span-3 bg-white border border-bb-border rounded-xl p-5 sticky top-36 hidden lg:block space-y-6 shadow-sm">
+                <div>
+                    <h3 class="font-bold text-gray-800 text-base mb-4 flex items-center justify-between">
+                        <span>Smart Filters</span>
+                        <button onclick="clearFilters()" class="text-xs text-bb-green font-bold hover:underline">Reset All</button>
+                    </h3>
+                    <hr class="border-bb-border">
+                </div>
+
+                <!-- Brand selection filtering -->
+                <div>
+                    <h4 class="font-bold text-xs text-gray-500 uppercase tracking-wider mb-3">Brands</h4>
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1" id="brand-list-container">
+                        <!-- Instantiated by JS dynamically -->
+                    </div>
+                </div>
+
+                <!-- Price range filter selector -->
+                <div>
+                    <h4 class="font-bold text-xs text-gray-500 uppercase tracking-wider mb-3">Price Spectrum</h4>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="radio" name="price-filter" checked onclick="handlePriceFilter('all')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                            All Prices
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="radio" name="price-filter" onclick="handlePriceFilter('under-99')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                            Under ₹99
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="radio" name="price-filter" onclick="handlePriceFilter('100-299')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                            ₹100 - ₹299
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="radio" name="price-filter" onclick="handlePriceFilter('300-499')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                            ₹300 - ₹499
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="radio" name="price-filter" onclick="handlePriceFilter('above-500')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                            ₹500 & Above
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Delivery Express vs Speed selection -->
+                <div>
+                    <h4 class="font-bold text-xs text-gray-500 uppercase tracking-wider mb-3">Delivery Options</h4>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                            <input type="checkbox" id="express-only" onchange="toggleExpressOnly()" class="rounded text-bb-green focus:ring-bb-green w-4 h-4">
+                            <span class="flex items-center gap-1.5 font-semibold text-bb-orange">
+                                <i class="fa-solid fa-bolt"></i> BB Express Only
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- BB Assured quality message box -->
+                <div class="pt-2">
+                    <div class="bg-bb-greenLight rounded-xl p-3.5 border border-bb-green/20 text-xs text-gray-600 space-y-2 leading-relaxed">
+                        <p class="font-bold text-bb-green flex items-center gap-1.5">
+                            <i class="fa-solid fa-square-check"></i> BB Assured Guarantee
+                        </p>
+                        <p class="text-[11px] text-gray-500">All products go through strict grading checks and are transported in sterile food-safe crates.</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Product Feed & Listings Section -->
+            <div class="lg:col-span-9 space-y-6">
+                
+                <!-- Display parameters and sort action menu -->
+                <div class="bg-white border border-bb-border rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                    <div>
+                        <h2 class="font-bold text-gray-800 text-base flex flex-wrap items-center gap-2">
+                            <span>Browse Catalog:</span>
+                            <span id="active-category-tag" class="text-bb-green bg-bb-greenLight px-3 py-0.5 rounded-full text-xs font-semibold">All Categories</span>
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1" id="listings-count-lbl">Showing 12 items</p>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Sort By:</span>
+                        <select id="sort-selector" onchange="handleSortChange(this.value)" class="bg-bb-grayBg border border-bb-border rounded-lg text-xs font-bold py-2 px-3 text-gray-700 focus:outline-none focus:ring-1 focus:ring-bb-green cursor-pointer">
+                            <option value="popularity">Popularity</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="discount">Savings % (Highest)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mobile Filter Trigger and Farmer Trigger -->
+                <div class="flex gap-2 lg:hidden">
+                    <button onclick="toggleMobileFilterPanel(true)" class="flex-1 bg-white border border-bb-border rounded-xl py-3 text-xs font-bold text-gray-700 flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-sliders text-bb-green"></i> Filter Grocery
+                    </button>
+                    <button onclick="togglePartnerModal(true)" class="flex-1 bg-white border border-bb-border rounded-xl py-3 text-xs font-bold text-gray-700 flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-tractor text-bb-green"></i> Partner Onboarding
+                    </button>
+                </div>
+
+                <!-- Dynamic Grid of Products -->
+                <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Products rendered via JS -->
+                </div>
+
+                <!-- Catalog empty state placeholder -->
+                <div id="catalog-empty-state" class="hidden text-center py-20 bg-white border border-bb-border rounded-xl p-8 max-w-sm mx-auto">
+                    <div class="w-16 h-16 bg-bb-greenLight rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-basket-shopping text-2xl text-bb-green animate-pulse"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-800 text-sm mb-1.5">No Produce Found</h3>
+                    <p class="text-xs text-gray-400 leading-normal mb-5">We couldn't match any items with your specified search keyword, brand, or location settings.</p>
+                    <button onclick="clearFilters()" class="bg-bb-green hover:bg-bb-greenDark text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-all">
+                        Reset Search Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Interactive Location Selector Modal -->
+    <div id="location-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 relative">
+            <button onclick="toggleLocationModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-4">
+                <div class="w-12 h-12 bg-bb-greenLight rounded-full flex items-center justify-center mx-auto text-bb-green text-xl">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-gray-800 text-base">Select Delivery Location</h3>
+                    <p class="text-xs text-gray-400 mt-1">To ensure dynamic slots and correct rates, please specify your current city and postal pincode.</p>
+                </div>
+
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase">Select City</label>
+                        <select id="loc-city" class="w-full bg-bb-grayBg border border-bb-border rounded-lg p-2.5 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-bb-green">
+                            <option value="Bengaluru">Bengaluru (HQ)</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="New Delhi">New Delhi</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Pune">Pune</option>
+                            <option value="Kolkata">Kolkata</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase">Pincode</label>
+                        <input type="number" id="loc-pincode" value="560001" placeholder="e.g. 560001" class="w-full bg-bb-grayBg border border-bb-border rounded-lg p-2.5 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-bb-green">
+                    </div>
+                </div>
+
+                <button onclick="saveLocationSelection()" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-3 rounded-xl text-xs transition-all uppercase tracking-wider">
+                    Confirm delivery details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Farmer & Partner Onboarding Hub Modal -->
+    <div id="partner-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative">
+            <button onclick="togglePartnerModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-bb-greenLight rounded-full flex items-center justify-center text-bb-green text-lg">
+                    <i class="fa-solid fa-tractor"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-gray-800 text-sm">Farmer & Local Brand Partner Portal</h3>
+                    <p class="text-xs text-gray-400">Launch and sell your fresh organic produce directly to the catalog.</p>
+                </div>
+            </div>
+
+            <form id="partner-form" onsubmit="handlePartnerAddProduct(event)" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Produce / Product Name</label>
+                    <input type="text" id="partner-p-title" required placeholder="e.g. Farm Fresh Red Seedless Grapes" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none focus:border-bb-green">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Category Department</label>
+                        <select id="partner-p-cat" required class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none focus:border-bb-green">
+                            <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+                            <option value="Foodgrains, Oils & Masalas">Foodgrains & Oils</option>
+                            <option value="Dairy & Bakery">Dairy & Bakery</option>
+                            <option value="Snacks & Branded Foods">Snacks & Beverages</option>
+                            <option value="Cleaning & Household">Cleaning & Household</option>
+                            <option value="Baby Care">Baby Care</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Producer Brand</label>
+                        <input type="text" id="partner-p-brand" required placeholder="e.g. Organic Farms / BB Royal" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Variant Name</label>
+                        <input type="text" id="partner-p-var" required placeholder="e.g. 500g" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Selling Price (₹)</label>
+                        <input type="number" id="partner-p-price" required min="1" placeholder="99" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Original Price (₹)</label>
+                        <input type="number" id="partner-p-original" required min="1" placeholder="120" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">BB Express Delivery?</label>
+                        <select id="partner-p-express" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                            <option value="true">Yes (Delivered in 3 Hours)</option>
+                            <option value="false">No (Standard Delivery)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Produce Image Theme</label>
+                        <select id="partner-p-img" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                            <option value="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&q=80&w=400">Green Veggies Basket</option>
+                            <option value="https://images.unsplash.com/photo-1518843025960-d60217f226f5?auto=format&fit=crop&q=80&w=400">Fresh Garlic / Herb Mix</option>
+                            <option value="https://images.unsplash.com/photo-1610832958506-ee5633619144?auto=format&fit=crop&q=80&w=400">Fresh Grapes/Berries</option>
+                            <option value="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=400">Fresh Milk & Dairy</option>
+                            <option value="https://images.unsplash.com/photo-1596450514735-2d4537f4335c?auto=format&fit=crop&q=80&w=400">Raw Rice & grains</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Farming practice description</label>
+                    <textarea id="partner-p-desc" required placeholder="Grown in chemical-free black soil using natural compost. Carefully picked by hand." rows="2" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none"></textarea>
+                </div>
+
+                <div class="bg-bb-greenLight border border-bb-green/20 rounded-xl p-3 flex items-start gap-2.5 text-xs text-gray-600">
+                    <i class="fa-solid fa-leaf text-bb-green mt-0.5"></i>
+                    <p class="leading-relaxed"><strong>Zero Intermediary Cut:</strong> All fresh item listings are approved automatically and routed straight to local supply centers for checkout delivery simulations!</p>
+                </div>
+
+                <button type="submit" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-3.5 rounded-xl text-xs transition-all uppercase tracking-wider">
+                    Add Partner Produce Live
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sliding Basket/Cart Drawer Panel -->
+    <div id="cart-drawer" class="fixed inset-0 bg-black/50 z-50 hidden transition-opacity duration-300">
+        <div class="absolute inset-0" onclick="toggleCartDrawer(false)"></div>
+        <div class="absolute right-0 top-0 bottom-0 max-w-md w-full bg-white shadow-2xl flex flex-col justify-between transform transition-transform duration-300 translate-x-full" id="cart-drawer-panel">
+            
+            <!-- Cart Drawer Header -->
+            <div class="p-4 border-b border-bb-border flex items-center justify-between bg-bb-grayBg">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-bb-green text-lg"></i>
+                    <div>
+                        <h3 class="font-extrabold text-gray-800 text-sm">Your Grocery Basket</h3>
+                        <p class="text-[10px] text-gray-400 font-semibold uppercase" id="cart-drawer-subtitle">0 Items</p>
+                    </div>
+                </div>
+                <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Dynamic Cart Items list container -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="cart-items-list">
+                <!-- Contents managed dynamically in javascript -->
+            </div>
+
+            <!-- Total billing summary and free shipping parameters block -->
+            <div class="border-t border-bb-border bg-white p-4 space-y-4">
+                
+                <!-- Dynamic Free delivery threshold indicators -->
+                <div id="delivery-progress-block" class="space-y-2 bg-bb-greenLight border border-bb-green/10 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="delivery-progress-txt" class="font-bold text-gray-600">Add items worth ₹199 more for FREE shipping</span>
+                        <span id="delivery-progress-percent" class="font-extrabold text-bb-green">60%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div id="delivery-progress-bar" class="bg-bb-green h-2 rounded-full transition-all duration-300" style="width: 60%"></div>
+                    </div>
+                    <p class="text-[9px] text-gray-400">Order threshold of ₹499 is needed to claim free scheduled slotted shipping.</p>
+                </div>
+
+                <!-- Price specifications -->
+                <div class="space-y-2 text-xs font-medium text-gray-600">
+                    <div class="flex justify-between">
+                        <span>Items Subtotal</span>
+                        <span id="billing-subtotal" class="font-bold text-gray-800">₹0.00</span>
+                    </div>
+                    <div class="flex justify-between text-bb-green">
+                        <span>Basket Discount Savings</span>
+                        <span class="font-bold">- ₹<span id="billing-savings">0.00</span></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Delivery Fee</span>
+                        <span id="billing-delivery" class="font-bold text-gray-800">₹30.00</span>
+                    </div>
+                    <hr class="border-bb-border">
+                    <div class="flex justify-between text-sm font-extrabold text-gray-800">
+                        <span>Grand Payable Total</span>
+                        <span id="billing-grand-total" class="text-bb-green">₹0.00</span>
+                    </div>
+                </div>
+
+                <!-- Checkout triggers -->
+                <button onclick="triggerCheckoutWizard()" id="checkout-cta-btn" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-4 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md">
+                    <span>Checkout Scheduled Slot</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Structured Multi-Step Checkout Scheduler Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative">
+            <button onclick="toggleCheckoutModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+            
+            <h3 class="text-base font-extrabold text-gray-800 mb-2">Checkout Delivery & Slot Booking</h3>
+            <p class="text-xs text-gray-400 mb-6">Complete address and select your convenient grocery delivery time slots.</p>
+
+            <form id="checkout-form" onsubmit="submitSlottedOrder(event)" class="space-y-4">
+                <!-- Address Section -->
+                <div class="space-y-2.5">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">1. Shipping Address</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" required id="chk-name" placeholder="Full Name" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                        <input type="tel" required id="chk-phone" placeholder="Mobile Number" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                    </div>
+                    <input type="text" required id="chk-address" placeholder="Flat, Apartment No., Area, Street details" class="w-full border border-bb-border rounded-lg p-2.5 text-xs focus:ring-bb-green focus:outline-none">
+                </div>
+
+                <!-- Interactive Time Slot Scheduler -->
+                <div class="space-y-3 pt-2">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">2. Select Scheduled Delivery Slot</span>
+                    
+                    <!-- Date Selector Options -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="border-2 border-bb-green bg-bb-greenLight rounded-xl p-2.5 text-center cursor-pointer block">
+                            <input type="radio" name="delivery-date" checked class="sr-only">
+                            <p class="text-[11px] font-bold text-gray-800" id="slot-date-today">Today</p>
+                            <p class="text-[9px] text-bb-green font-semibold">Available</p>
+                        </label>
+                        <label class="border-2 border-gray-100 hover:border-bb-green rounded-xl p-2.5 text-center cursor-pointer block transition-all">
+                            <input type="radio" name="delivery-date" class="sr-only">
+                            <p class="text-[11px] font-bold text-gray-800" id="slot-date-tomorrow">Tomorrow</p>
+                            <p class="text-[9px] text-gray-400 font-semibold">Scheduled slots</p>
+                        </label>
+                    </div>
+
+                    <!-- Time Slot Options -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="border-2 border-bb-green bg-bb-greenLight rounded-lg p-2 text-center cursor-pointer block">
+                            <input type="radio" name="delivery-time" checked class="sr-only" value="Morning (6:00 AM - 9:00 AM)">
+                            <p class="text-[10px] font-bold text-gray-700">Early Morning</p>
+                            <p class="text-[8px] text-gray-400">6 AM - 9 AM</p>
+                        </label>
+                        <label class="border border-gray-200 hover:border-bb-green rounded-lg p-2 text-center cursor-pointer block transition-all">
+                            <input type="radio" name="delivery-time" class="sr-only" value="Midday (11:00 AM - 2:00 PM)">
+                            <p class="text-[10px] font-bold text-gray-700">Midday</p>
+                            <p class="text-[8px] text-gray-400">11 AM - 2 PM</p>
+                        </label>
+                        <label class="border border-gray-200 hover:border-bb-green rounded-lg p-2 text-center cursor-pointer block transition-all">
+                            <input type="radio" name="delivery-time" class="sr-only" value="Evening (5:00 PM - 8:00 PM)">
+                            <p class="text-[10px] font-bold text-gray-700">Evening</p>
+                            <p class="text-[8px] text-gray-400">5 PM - 8 PM</p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Payment Selection -->
+                <div class="space-y-2.5 pt-2">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">3. Mode of Payment</span>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="border-2 border-bb-green bg-bb-greenLight rounded-xl p-2.5 text-center cursor-pointer block">
+                            <input type="radio" name="pay-mode" checked class="sr-only">
+                            <p class="text-xs font-bold text-gray-800">Cash on Delivery</p>
+                            <p class="text-[9px] text-gray-400">Cash/UPI at door</p>
+                        </label>
+                        <label class="border border-gray-200 hover:border-bb-green rounded-xl p-2.5 text-center cursor-pointer block transition-all">
+                            <input type="radio" name="pay-mode" class="sr-only">
+                            <p class="text-xs font-bold text-gray-800">Instant UPI / Pay</p>
+                            <p class="text-[9px] text-gray-400">Zero contact prepaid</p>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Total bill summary card -->
+                <div class="bg-bb-grayBg p-3 rounded-xl border border-bb-border flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-gray-700">Total Scheduled Amount</p>
+                        <p class="text-[10px] text-gray-400 font-semibold" id="checkout-total-savings">Savings included</p>
+                    </div>
+                    <span class="text-base font-extrabold text-bb-green" id="checkout-total-payable">₹0.00</span>
+                </div>
+
+                <button type="submit" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-4 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md">
+                    Place Scheduled Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Successful Order Placement Celebration Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-8 text-center relative overflow-hidden">
+            
+            <!-- Confetti visual simulation dots -->
+            <div class="absolute -top-6 -left-6 w-16 h-16 bg-bb-green/20 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-6 -right-6 w-16 h-16 bg-bb-orange/10 rounded-full blur-xl"></div>
+
+            <div class="w-16 h-16 bg-bb-greenLight text-bb-green rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-md">
+                <i class="fa-solid fa-check text-3xl"></i>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-gray-800 mb-1">🎉 Order Confirmed!</h3>
+            <p class="text-xs text-gray-400 leading-normal mb-5">Your basket items have been processed by your local BigBasket center and assigned to a rider.</p>
+            
+            <div class="bg-bb-grayBg p-4 rounded-xl text-left text-xs space-y-2.5 mb-6 border border-bb-border">
+                <div class="flex justify-between">
+                    <span class="text-gray-400 font-medium">Order Number:</span>
+                    <strong class="text-gray-800" id="success-order-num">BB-82736412</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400 font-medium">Confirmed Slot:</span>
+                    <strong class="text-bb-green" id="success-slot">Today, 6:00 AM - 9:00 AM</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400 font-medium">Total Paid (COD):</span>
+                    <strong class="text-gray-800" id="success-total">₹0.00</strong>
+                </div>
+            </div>
+
+            <button onclick="dismissSuccessOrder()" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-3 rounded-xl text-xs uppercase tracking-widest transition-all">
+                Continue Shopping
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Filter Drawer Side-Panel -->
+    <div id="mobile-filter-drawer" class="fixed inset-0 bg-black/50 z-50 hidden flex items-end justify-center">
+        <div class="absolute inset-0" onclick="toggleMobileFilterPanel(false)"></div>
+        <div class="bg-white rounded-t-2xl max-w-md w-full p-5 space-y-6 relative z-10 max-h-[80vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-gray-800 text-sm">Sort & Filter Groceries</h3>
+                <button onclick="toggleMobileFilterPanel(false)" class="w-8 h-8 rounded-full bg-bb-grayBg flex items-center justify-center text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Price Spectrum Options mobile -->
+            <div>
+                <h4 class="font-bold text-xs text-gray-400 uppercase mb-2">Price Bounds</h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="handlePriceFilter('all'); toggleMobileFilterPanel(false);" class="bg-bb-grayBg border border-bb-border hover:border-bb-green rounded-lg p-2.5 text-xs text-gray-700 font-semibold">All Prices</button>
+                    <button onclick="handlePriceFilter('under-99'); toggleMobileFilterPanel(false);" class="bg-bb-grayBg border border-bb-border hover:border-bb-green rounded-lg p-2.5 text-xs text-gray-700 font-semibold">Under ₹99</button>
+                    <button onclick="handlePriceFilter('100-299'); toggleMobileFilterPanel(false);" class="bg-bb-grayBg border border-bb-border hover:border-bb-green rounded-lg p-2.5 text-xs text-gray-700 font-semibold">₹100 - ₹299</button>
+                    <button onclick="handlePriceFilter('above-500'); toggleMobileFilterPanel(false);" class="bg-bb-grayBg border border-bb-border hover:border-bb-green rounded-lg p-2.5 text-xs text-gray-700 font-semibold">₹500 & Above</button>
+                </div>
+            </div>
+
+            <!-- Mobile Express filter check -->
+            <div>
+                <h4 class="font-bold text-xs text-gray-400 uppercase mb-2">Delivery Channels</h4>
+                <button onclick="toggleMobileExpressFilter()" id="mob-express-btn" class="w-full bg-bb-grayBg border border-bb-border text-xs text-gray-600 font-semibold py-3 rounded-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-bolt text-bb-orange"></i> Filter by BB Express Only
+                </button>
+            </div>
+
+            <button onclick="clearFilters(); toggleMobileFilterPanel(false);" class="w-full bg-bb-green hover:bg-bb-greenDark text-white font-bold py-3.5 rounded-xl text-xs transition-all">
+                Reset All Filter Bounds
+            </button>
+        </div>
+    </div>
+
+    <!-- Centralized Toast Notification Popup -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 z-50 transition-all duration-300 opacity-0 pointer-events-none">
+        <i class="fa-solid fa-circle-check text-bb-green" id="toast-icon"></i>
+        <span id="toast-msg">Product successfully appended to basket!</span>
+    </div>
+
+    <!-- Footer Supermarket Details -->
+    <footer class="bg-white border-t border-bb-border mt-16 pt-12 pb-6 text-gray-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="space-y-4">
+                <div class="bg-bb-green text-white font-extrabold px-3 py-1.5 rounded-lg text-lg tracking-tight inline-flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <span>bigbasket</span>
+                </div>
+                <p class="leading-relaxed">
+                    BigBasket is a stylized demonstration supermarket system providing access to organic crops, dairy variants, brand groceries directly at wholesale prices.
+                </p>
+                <div class="flex gap-3 text-sm">
+                    <a href="#" class="w-8 h-8 rounded-full bg-bb-grayBg border border-bb-border flex items-center justify-center text-gray-600 hover:text-bb-green"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-bb-grayBg border border-bb-border flex items-center justify-center text-gray-600 hover:text-bb-green"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-8 h-8 rounded-full bg-bb-grayBg border border-bb-border flex items-center justify-center text-gray-600 hover:text-bb-green"><i class="fa-brands fa-twitter"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-gray-800 text-sm mb-4">Popular Departments</h4>
+                <ul class="space-y-2.5 font-medium">
+                    <li><button onclick="selectCategory('Fruits & Vegetables')" class="hover:text-bb-green text-left">Organic Fruits & Vegetables</button></li>
+                    <li><button onclick="selectCategory('Foodgrains, Oils & Masalas')" class="hover:text-bb-green text-left">Basmati Rice & Cold-Pressed Oils</button></li>
+                    <li><button onclick="selectCategory('Dairy & Bakery')" class="hover:text-bb-green text-left">Nandini Milk & Paneer Blocks</button></li>
+                    <li><button onclick="selectCategory('Snacks & Branded Foods')" class="hover:text-bb-green text-left">Snacks, Cookies & Chocolates</button></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-gray-800 text-sm mb-4">Partner Opportunities</h4>
+                <ul class="space-y-2.5 font-medium">
+                    <li><button onclick="togglePartnerModal(true)" class="hover:text-bb-green text-left">Register as Farmer Supplier</button></li>
+                    <li><a href="#" class="hover:text-bb-green block">Become a BB delivery associate</a></li>
+                    <li><a href="#" class="hover:text-bb-green block">Local Store Franchise Model</a></li>
+                    <li><a href="#" class="hover:text-bb-green block">Zero Chemical Crop Standards</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-gray-800 text-sm mb-4">Customer Support</h4>
+                <div class="space-y-3 font-medium">
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-envelope text-bb-green"></i> partners@bigbasketconcept.com</p>
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-phone text-bb-green"></i> +91 1800 123 4567</p>
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-house-chimney text-bb-green"></i> Domlur Post, Indiranagar, Bengaluru</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-bb-border flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
+            <p>© 2026 BigBasket Premium Store Clone Concept. Built with structural Javascript & Tailored UI layouts.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:underline">Quality Policy</a>
+                <span>•</span>
+                <a href="#" class="hover:underline">Pincode Eligibility</a>
+                <span>•</span>
+                <a href="#" class="hover:underline">Farmer Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Comprehensive BigBasket Grocery database
+        // Supports variant configuration options (array of { name, price, originalPrice })
+        let products = [
+            {
+                id: 1,
+                title: "Fresho Tomato - Hybrid / Local",
+                brand: "Fresho",
+                category: "Fruits & Vegetables",
+                image: "https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.4,
+                reviewsCount: 1489,
+                desc: "Plump, juicy, and rich in lycopene. Sourced fresh from state agriculture farms with continuous sorting routines.",
+                variants: [
+                    { name: "500g", price: 22, originalPrice: 35 },
+                    { name: "1 kg", price: 39, originalPrice: 65 },
+                    { name: "2 kg", price: 74, originalPrice: 120 }
+                ]
+            },
+            {
+                id: 2,
+                title: "Royal Organic Basmati Rice - Feast",
+                brand: "BB Royal",
+                category: "Foodgrains, Oils & Masalas",
+                image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=400",
+                express: false,
+                rating: 4.6,
+                reviewsCount: 3204,
+                desc: "Aromatic extra-long basmati grains aged for 24 months to offer the fluffiest texture for premium biryanis.",
+                variants: [
+                    { name: "1 kg", price: 110, originalPrice: 145 },
+                    { name: "5 kg", price: 499, originalPrice: 699 }
+                ]
+            },
+            {
+                id: 3,
+                title: "Cold-Pressed Mustard Oil (Kachi Ghani)",
+                brand: "Fortune",
+                category: "Foodgrains, Oils & Masalas",
+                image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.2,
+                reviewsCount: 2190,
+                desc: "Extracted using traditional wooden expellers without chemicals. Packed with natural pungent aroma and flavor elements.",
+                variants: [
+                    { name: "1 Litre", price: 165, originalPrice: 199 },
+                    { name: "5 Litre", price: 799, originalPrice: 950 }
+                ]
+            },
+            {
+                id: 4,
+                title: "Premium Toned Fresh Milk Pack",
+                brand: "Amul",
+                category: "Dairy & Bakery",
+                image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.8,
+                reviewsCount: 5410,
+                desc: "Pasteurized homogenized milk. Ideal for drinking, tea preparation, or crafting home dessert delicacies.",
+                variants: [
+                    { name: "500 ml", price: 27, originalPrice: 28 },
+                    { name: "1 Litre", price: 52, originalPrice: 56 }
+                ]
+            },
+            {
+                id: 5,
+                title: "Fresh Hand-Dressed Coriander",
+                brand: "Fresho",
+                category: "Fruits & Vegetables",
+                image: "https://images.unsplash.com/photo-1518843025960-d60217f226f5?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.5,
+                reviewsCount: 940,
+                desc: "Crisp, strongly aromatic green leaves clean-dressed and bundled into organic fiber cords. Pesticide-free.",
+                variants: [
+                    { name: "100g", price: 8, originalPrice: 15 },
+                    { name: "250g", price: 18, originalPrice: 35 }
+                ]
+            },
+            {
+                id: 6,
+                title: "Premium Whole Farm Wheat Atta",
+                brand: "Aashirvaad",
+                category: "Foodgrains, Oils & Masalas",
+                image: "https://images.unsplash.com/photo-1574325131876-a79997887d40?auto=format&fit=crop&q=80&w=400",
+                express: false,
+                rating: 4.7,
+                reviewsCount: 12480,
+                desc: "Crafted out of superior quality MP Sharbati grains. Ground to perfection to keep roti layers absolutely soft.",
+                variants: [
+                    { name: "5 kg", price: 235, originalPrice: 290 },
+                    { name: "10 kg", price: 449, originalPrice: 550 }
+                ]
+            },
+            {
+                id: 7,
+                title: "Fresh Creamy Paneer Block",
+                brand: "Amul",
+                category: "Dairy & Bakery",
+                image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.4,
+                reviewsCount: 3890,
+                desc: "Ultra soft malai paneer with rich milk fats. Perfect option for tikka skewering, curries or paneer bhurji.",
+                variants: [
+                    { name: "200g", price: 88, originalPrice: 95 },
+                    { name: "500g", price: 215, originalPrice: 230 }
+                ]
+            },
+            {
+                id: 8,
+                title: "Crunchy Organic Corn Flakes Cereal",
+                brand: "Kellogg's",
+                category: "Snacks & Branded Foods",
+                image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.1,
+                reviewsCount: 1582,
+                desc: "Lightly toasted crispy flakes with essential iron fortification. The ideal breakfast choice with cold cream.",
+                variants: [
+                    { name: "500g", price: 160, originalPrice: 185 },
+                    { name: "1.2 kg", price: 345, originalPrice: 399 }
+                ]
+            },
+            {
+                id: 9,
+                title: "Antibacterial Floor Cleaner Citrus Liquid",
+                brand: "Lizol",
+                category: "Cleaning & Household",
+                image: "https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.3,
+                reviewsCount: 4290,
+                desc: "Kills 99.9% of disease germs. Delivers a gleaming clean shine to tile surfaces with an outstanding citric fragrance.",
+                variants: [
+                    { name: "500 ml", price: 95, originalPrice: 110 },
+                    { name: "2 Litre", price: 349, originalPrice: 380 }
+                ]
+            },
+            {
+                id: 10,
+                title: "Slightly Salted Table Butter",
+                brand: "Amul",
+                category: "Dairy & Bakery",
+                image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.8,
+                reviewsCount: 9110,
+                desc: "Pure white and yellow salted butter spreads. Handled cleanly with premium temperature monitoring.",
+                variants: [
+                    { name: "100g", price: 54, originalPrice: 56 },
+                    { name: "500g", price: 265, originalPrice: 275 }
+                ]
+            },
+            {
+                id: 11,
+                title: "Natural Baby Wet Wipes (Aloe Extract)",
+                brand: "Himalaya",
+                category: "Baby Care",
+                image: "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.5,
+                reviewsCount: 2201,
+                desc: "Infused with standard Indian Lotus and Aloe Vera essence. Mildly cleanses sensitive infant skin.",
+                variants: [
+                    { name: "Pack of 72", price: 125, originalPrice: 180 },
+                    { name: "Pack of 3", price: 340, originalPrice: 540 }
+                ]
+            },
+            {
+                id: 12,
+                title: "Exotic Kiwi Fruit (Imported Gold)",
+                brand: "Fresho",
+                category: "Fruits & Vegetables",
+                image: "https://images.unsplash.com/photo-1585059895524-72359e06133a?auto=format&fit=crop&q=80&w=400",
+                express: true,
+                rating: 4.3,
+                reviewsCount: 1392,
+                desc: "Lush kiwis overflowing with enzymes and Vitamin C. Transported inside customized safe tray packaging.",
+                variants: [
+                    { name: "3 Units", price: 89, originalPrice: 120 },
+                    { name: "6 Units", price: 165, originalPrice: 240 }
+                ]
+            }
+        ];
+
+        // Core Global States
+        let cart = []; // Array storing: { product, variantIndex, quantity }
+        let activeCategory = "All";
+        let activePriceFilter = "all";
+        let activeSearch = "";
+        let filterExpressOnly = false;
+        let selectedSort = "popularity";
+        let activePincode = "560001";
+        let activeCity = "Bengaluru";
+
+        // Current product selected variant indexing (e.g., variant indices mapped by product.id)
+        let productSelectedVariantIndices = {};
+
+        // Application Startup routine
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set up dates for delivery slots tomorrow/today
+            setupDateTexts();
+            // Assign default variant indices
+            products.forEach(p => {
+                productSelectedVariantIndices[p.id] = 0; // default to first variant
+            });
+            renderBrandsList();
+            filterAndRenderCatalog();
+        });
+
+        // Set simulated date text values in scheduling modals
+        function setupDateTexts() {
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            document.getElementById('slot-date-today').innerText = `Today (${today.getDate()}/${today.getMonth() + 1})`;
+            document.getElementById('slot-date-tomorrow').innerText = `Tomorrow (${tomorrow.getDate()}/${tomorrow.getMonth() + 1})`;
+        }
+
+        // Generate brand lists based on active products to show in filters
+        function renderBrandsList() {
+            const brandList = document.getElementById('brand-list-container');
+            if(!brandList) return;
+
+            const uniqueBrands = [...new Set(products.map(p => p.brand))];
+            
+            brandList.innerHTML = `
+                <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                    <input type="radio" name="brand-filter" checked onclick="handleBrandFilter('all')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                    <span>All Brands</span>
+                </label>
+            ` + uniqueBrands.map(brand => `
+                <label class="flex items-center gap-2 text-xs font-medium text-gray-600 cursor-pointer">
+                    <input type="radio" name="brand-filter" onclick="handleBrandFilter('${brand}')" class="text-bb-green focus:ring-bb-green w-4 h-4">
+                    <span>${brand}</span>
+                </label>
+            `).join('');
+        }
+
+        let selectedBrandFilter = 'all';
+        function handleBrandFilter(brand) {
+            selectedBrandFilter = brand;
+            filterAndRenderCatalog();
+        }
+
+        // Set sorting mode
+        function handleSortChange(sort) {
+            selectedSort = sort;
+            filterAndRenderCatalog();
+        }
+
+        // Toggle express deliveries
+        function toggleExpressOnly() {
+            filterExpressOnly = document.getElementById('express-only').checked;
+            filterAndRenderCatalog();
+        }
+
+        // Set pricing filters bounds
+        function handlePriceFilter(priceRange) {
+            activePriceFilter = priceRange;
+            filterAndRenderCatalog();
+        }
+
+        // Real-time Text Search handlers
+        function handleSearch(val) {
+            activeSearch = val;
+            document.getElementById('desktop-search').value = val;
+            document.getElementById('mobile-search').value = val;
+            filterAndRenderCatalog();
+        }
+
+        // Select specific navbar categories
+        function selectCategory(cat) {
+            activeCategory = cat;
+
+            // Highlight chosen buttons
+            const navButtons = document.querySelectorAll('.category-nav-btn');
+            navButtons.forEach(btn => {
+                const btnCategory = btn.innerText.replace('All Categories', 'All')
+                                                 .replace('Foodgrains & Oils', 'Foodgrains, Oils & Masalas')
+                                                 .replace('Snacks & Beverages', 'Snacks & Branded Foods')
+                                                 .trim();
+                
+                if (btnCategory.includes(cat) || (cat === 'All' && btn.innerText.includes('All Categories'))) {
+                    btn.classList.add('text-bb-green', 'border-bb-green');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('text-bb-green', 'border-bb-green');
+                    btn.classList.add('border-transparent');
+                }
+            });
+
+            document.getElementById('active-category-tag').innerText = cat;
+            filterAndRenderCatalog();
+        }
+
+        // Filter grocery algorithms
+        function filterAndRenderCatalog() {
+            let filtered = [...products];
+
+            // 1. Text Search matches
+            if (activeSearch.trim() !== "") {
+                const term = activeSearch.toLowerCase();
+                filtered = filtered.filter(p => 
+                    p.title.toLowerCase().includes(term) ||
+                    p.brand.toLowerCase().includes(term) ||
+                    p.category.toLowerCase().includes(term)
+                );
+            }
+
+            // 2. Department Category Match
+            if (activeCategory !== "All") {
+                filtered = filtered.filter(p => p.category === activeCategory);
+            }
+
+            // 3. Brand Matching filter
+            if (selectedBrandFilter !== 'all') {
+                filtered = filtered.filter(p => p.brand === selectedBrandFilter);
+            }
+
+            // 4. Express Delivery flag constraint
+            if (filterExpressOnly) {
+                filtered = filtered.filter(p => p.express);
+            }
+
+            // 5. Price bounds filter selector logic
+            if (activePriceFilter !== 'all') {
+                filtered = filtered.filter(p => {
+                    // Pull current active variant selected price to filter correctly
+                    const activeVarIndex = productSelectedVariantIndices[p.id] || 0;
+                    const activePrice = p.variants[activeVarIndex].price;
+                    
+                    if (activePriceFilter === 'under-99') return activePrice < 99;
+                    if (activePriceFilter === '100-299') return activePrice >= 100 && activePrice <= 299;
+                    if (activePriceFilter === '300-499') return activePrice >= 300 && activePrice <= 499;
+                    if (activePriceFilter === 'above-500') return activePrice >= 500;
+                    return true;
+                });
+            }
+
+            // 6. Sorting
+            if (selectedSort === 'price-low') {
+                filtered.sort((a, b) => {
+                    const priceA = a.variants[productSelectedVariantIndices[a.id] || 0].price;
+                    const priceB = b.variants[productSelectedVariantIndices[b.id] || 0].price;
+                    return priceA - priceB;
+                });
+            } else if (selectedSort === 'price-high') {
+                filtered.sort((a, b) => {
+                    const priceA = a.variants[productSelectedVariantIndices[a.id] || 0].price;
+                    const priceB = b.variants[productSelectedVariantIndices[b.id] || 0].price;
+                    return priceB - priceA;
+                });
+            } else if (selectedSort === 'discount') {
+                filtered.sort((a, b) => {
+                    const varA = a.variants[productSelectedVariantIndices[a.id] || 0];
+                    const discA = ((varA.originalPrice - varA.price) / varA.originalPrice);
+                    const varB = b.variants[productSelectedVariantIndices[b.id] || 0];
+                    const discB = ((varB.originalPrice - varB.price) / varB.originalPrice);
+                    return discB - discA;
+                });
+            } else {
+                // Popularity/Default (descending order of rating reviews)
+                filtered.sort((a, b) => b.reviewsCount - a.reviewsCount);
+            }
+
+            renderCatalogCards(filtered);
+            
+            // Labels count
+            document.getElementById('listings-count-lbl').innerText = `Showing ${filtered.length} products`;
+        }
+
+        // Dynamically layout grocery list cards
+        function renderCatalogCards(items) {
+            const grid = document.getElementById('catalog-grid');
+            const empty = document.getElementById('catalog-empty-state');
+
+            if (items.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            grid.innerHTML = items.map(product => {
+                const activeVariantIndex = productSelectedVariantIndices[product.id] || 0;
+                const activeVar = product.variants[activeVariantIndex];
+                const savingsPercent = Math.round(((activeVar.originalPrice - activeVar.price) / activeVar.originalPrice) * 100);
+                const totalSavingsAmt = activeVar.originalPrice - activeVar.price;
+
+                // Match with shopping cart quantities
+                const cartMatch = cart.find(item => item.product.id === product.id && item.variantIndex === activeVariantIndex);
+                const qtyInCart = cartMatch ? cartMatch.quantity : 0;
+
+                // Render options for weights/sizes
+                const selectOptions = product.variants.map((v, idx) => `
+                    <option value="${idx}" ${idx === activeVariantIndex ? 'selected' : ''}>${v.name} - ₹${v.price}</option>
+                `).join('');
+
+                return `
+                    <div class="bg-white border border-bb-border rounded-xl p-3 sm:p-4 flex flex-col justify-between hover:shadow-md hover:border-bb-green/40 transition-all relative group">
+                        
+                        <!-- Top Badges -->
+                        <div class="absolute top-2 left-2 flex flex-col gap-1 z-10">
+                            ${product.express ? `
+                                <span class="bg-bb-orange text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-bolt"></i> EXPRESS
+                                </span>
+                            ` : ''}
+                            ${savingsPercent > 10 ? `
+                                <span class="bg-[#e42526] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">
+                                    SAVE ${savingsPercent}%
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Product visual card image -->
+                        <div class="aspect-square w-full rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center relative mb-3">
+                            <img src="${product.image}" alt="${product.title}" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-300">
+                        </div>
+
+                        <!-- Info details -->
+                        <div class="space-y-1.5 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="text-[9px] text-gray-400 font-extrabold uppercase tracking-wider block">${product.brand}</span>
+                                <h3 class="text-xs font-bold text-gray-800 line-clamp-2 leading-snug group-hover:text-bb-green transition-all" title="${product.title}">
+                                    ${product.title}
+                                </h3>
+                                
+                                <!-- Rating row -->
+                                <div class="flex items-center gap-1 pt-1">
+                                    <span class="bg-bb-greenLight text-bb-greenDark text-[10px] font-extrabold px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
+                                        <span>${product.rating}</span>
+                                        <i class="fa-solid fa-star text-[8px]"></i>
+                                    </span>
+                                    <span class="text-[9px] text-gray-400">(${product.reviewsCount})</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2 pt-2">
+                                <!-- WEIGHT / SIZE SELECTOR DROPDOWN -->
+                                <div>
+                                    <label class="text-[9px] font-bold text-gray-400 uppercase block mb-1">Select Weight/Pack</label>
+                                    <select onchange="changeProductVariant(${product.id}, this.value)" class="w-full bg-bb-grayBg border border-bb-border hover:border-bb-green cursor-pointer text-[11px] font-bold py-1.5 px-2 rounded-lg text-gray-700 focus:outline-none">
+                                        ${selectOptions}
+                                    </select>
+                                </div>
+
+                                <!-- Dynamic Pricing & Savings display -->
+                                <div class="border-t border-bb-border pt-2">
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-base font-extrabold text-gray-900">₹${activeVar.price}</span>
+                                        ${activeVar.originalPrice > activeVar.price ? `
+                                            <span class="text-xs text-gray-400 line-through">₹${activeVar.originalPrice}</span>
+                                        ` : ''}
+                                    </div>
+                                    ${totalSavingsAmt > 0 ? `
+                                        <p class="text-[9px] text-bb-green font-bold">You Save: ₹${totalSavingsAmt}</p>
+                                    ` : `
+                                        <p class="text-[9px] text-gray-400">Standard Price</p>
+                                    `}
+                                </div>
+                            </div>
+
+                            <!-- Cart Actions button / Counter -->
+                            <div class="pt-3">
+                                ${qtyInCart > 0 ? `
+                                    <div class="flex items-center justify-between bg-bb-greenLight border border-bb-green rounded-xl p-1">
+                                        <button onclick="adjustBasketQty(${product.id}, ${activeVariantIndex}, -1)" class="w-7 h-7 bg-white text-bb-green font-bold text-sm rounded-lg flex items-center justify-center border border-bb-border hover:bg-bb-greenLight"><i class="fa-solid fa-minus text-xs"></i></button>
+                                        <span class="text-xs font-bold text-bb-greenDark">${qtyInCart} in Basket</span>
+                                        <button onclick="adjustBasketQty(${product.id}, ${activeVariantIndex}, 1)" class="w-7 h-7 bg-white text-bb-green font-bold text-sm rounded-lg flex items-center justify-center border border-bb-border hover:bg-bb-greenLight"><i class="fa-solid fa-plus text-xs"></i></button>
+                                    </div>
+                                ` : `
+                                    <button onclick="addItemToBasket(${product.id}, ${activeVariantIndex})" class="w-full bg-white hover:bg-bb-green text-bb-green hover:text-white border border-bb-green font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all">
+                                        <i class="fa-solid fa-plus text-[10px]"></i>
+                                        <span>Add to Basket</span>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Change specific product active size option
+        function changeProductVariant(productId, variantIndex) {
+            productSelectedVariantIndices[productId] = parseInt(variantIndex);
+            filterAndRenderCatalog();
+        }
+
+        // Basket storage management operations
+        function addItemToBasket(productId, variantIdx) {
+            const productMatch = products.find(p => p.id === productId);
+            if (!productMatch) return;
+
+            const existingCartItem = cart.find(item => item.product.id === productId && item.variantIndex === variantIdx);
+            
+            if (existingCartItem) {
+                existingCartItem.quantity += 1;
+            } else {
+                cart.push({
+                    product: productMatch,
+                    variantIndex: variantIdx,
+                    quantity: 1
+                });
+            }
+
+            updateBasketCalculation();
+            showBasketToast(`Added ${productMatch.title} (${productMatch.variants[variantIdx].name}) to basket!`);
+        }
+
+        // Adjust quantities
+        function adjustBasketQty(productId, variantIdx, delta) {
+            const item = cart.find(i => i.product.id === productId && i.variantIndex === variantIdx);
+            if(!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => !(i.product.id === productId && i.variantIndex === variantIdx));
+            }
+
+            updateBasketCalculation();
+        }
+
+        // Recalculates cart amounts, headers, indicators and badges
+        function updateBasketCalculation() {
+            let itemsCount = 0;
+            let totalSubtotal = 0; // standard price sum
+            let totalOriginalSum = 0; // crossed out original price sums
+
+            cart.forEach(item => {
+                const varObj = item.product.variants[item.variantIndex];
+                itemsCount += item.quantity;
+                totalSubtotal += (varObj.price * item.quantity);
+                totalOriginalSum += (varObj.originalPrice * item.quantity);
+            });
+
+            // Update badge text values
+            const badge = document.getElementById('cart-badge');
+            const topTotal = document.getElementById('cart-top-total');
+            const drawerSubtitle = document.getElementById('cart-drawer-subtitle');
+
+            if (itemsCount > 0) {
+                badge.classList.remove('hidden');
+                badge.innerText = itemsCount;
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            topTotal.innerText = `₹${totalSubtotal.toFixed(2)}`;
+            if(drawerSubtitle) {
+                drawerSubtitle.innerText = `${itemsCount} Product${itemsCount !== 1 ? 's' : ''} in Basket`;
+            }
+
+            // Sync main drawer fields
+            const cartItemsContainer = document.getElementById('cart-items-list');
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="text-center py-20 space-y-4">
+                        <div class="w-16 h-16 bg-bb-grayBg text-gray-300 rounded-full flex items-center justify-center mx-auto text-3xl">
+                            <i class="fa-solid fa-basket-shopping animate-pulse"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-700 text-sm">Your Basket is Empty</h4>
+                        <p class="text-xs text-gray-400 max-w-[200px] mx-auto leading-normal">Looks like you haven't added any fresh groceries to your supermarket basket yet.</p>
+                        <button onclick="toggleCartDrawer(false)" class="bg-bb-green text-white text-xs font-bold px-4 py-2 rounded-lg">Start Shopping</button>
+                    </div>
+                `;
+                
+                document.getElementById('billing-subtotal').innerText = "₹0.00";
+                document.getElementById('billing-savings').innerText = "0.00";
+                document.getElementById('billing-delivery').innerText = "₹0.00";
+                document.getElementById('billing-grand-total').innerText = "₹0.00";
+                
+                // Hide delivery slider
+                document.getElementById('delivery-progress-block').classList.add('hidden');
+                return;
+            }
+
+            // Active delivery bar calculation (Threshold is ₹499)
+            document.getElementById('delivery-progress-block').classList.remove('hidden');
+            const threshold = 499;
+            const progressPercent = Math.min((totalSubtotal / threshold) * 100, 100);
+            const amtRemaining = threshold - totalSubtotal;
+
+            const progressBar = document.getElementById('delivery-progress-bar');
+            const progressTxt = document.getElementById('delivery-progress-txt');
+            const progressPctLbl = document.getElementById('delivery-progress-percent');
+
+            progressBar.style.width = `${progressPercent}%`;
+            progressPctLbl.innerText = `${Math.round(progressPercent)}%`;
+
+            if (totalSubtotal >= threshold) {
+                progressTxt.innerHTML = `<span class="text-bb-green font-extrabold flex items-center gap-1"><i class="fa-solid fa-truck-fast"></i> You qualified for FREE Scheduled Delivery!</span>`;
+                document.getElementById('billing-delivery').innerText = "FREE";
+                document.getElementById('billing-delivery').className = "font-extrabold text-bb-green";
+            } else {
+                progressTxt.innerHTML = `Add items worth <strong class="text-bb-green font-extrabold">₹${amtRemaining.toFixed(2)}</strong> more for FREE scheduled shipping`;
+                document.getElementById('billing-delivery').innerText = "₹30.00";
+                document.getElementById('billing-delivery').className = "font-bold text-gray-800";
+            }
+
+            // Populate shopping items
+            cartItemsContainer.innerHTML = cart.map(item => {
+                const varObj = item.product.variants[item.variantIndex];
+                const savingsPerItem = varObj.originalPrice - varObj.price;
+                return `
+                    <div class="bg-white border border-bb-border rounded-xl p-3 flex gap-3 relative shadow-sm">
+                        
+                        <!-- Thumbnail box -->
+                        <div class="w-16 h-16 rounded-lg overflow-hidden bg-bb-grayBg flex-shrink-0 border border-bb-border">
+                            <img src="${item.product.image}" class="w-full h-full object-cover">
+                        </div>
+
+                        <!-- Data details -->
+                        <div class="flex-grow space-y-1">
+                            <div class="pr-5">
+                                <span class="text-[9px] text-gray-400 font-extrabold uppercase block">${item.product.brand}</span>
+                                <h4 class="text-xs font-bold text-gray-800 line-clamp-1 leading-tight">${item.product.title}</h4>
+                            </div>
+                            <p class="text-[10px] text-gray-400 font-bold uppercase">${varObj.name} Package</p>
+                            
+                            <div class="flex items-baseline gap-2 pt-0.5">
+                                <span class="text-xs font-extrabold text-gray-800">₹${varObj.price}</span>
+                                ${varObj.originalPrice > varObj.price ? `
+                                    <span class="text-[10px] text-gray-400 line-through">₹${varObj.originalPrice}</span>
+                                ` : ''}
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                                <!-- Compact Counter adjustments -->
+                                <div class="flex items-center gap-1.5 bg-bb-grayBg rounded-lg p-1 border border-bb-border">
+                                    <button onclick="adjustBasketQty(${item.product.id}, ${item.variantIndex}, -1)" class="w-5.5 h-5.5 bg-white rounded flex items-center justify-center hover:border-bb-green text-[10px] text-gray-500 font-bold border border-bb-border"><i class="fa-solid fa-minus"></i></button>
+                                    <span class="text-xs font-bold text-gray-700 px-1">${item.quantity}</span>
+                                    <button onclick="adjustBasketQty(${item.product.id}, ${item.variantIndex}, 1)" class="w-5.5 h-5.5 bg-white rounded flex items-center justify-center hover:border-bb-green text-[10px] text-gray-500 font-bold border border-bb-border"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-extrabold text-bb-green">₹${(varObj.price * item.quantity).toFixed(2)}</p>
+                                    ${savingsPerItem > 0 ? `
+                                        <p class="text-[9px] text-bb-green font-semibold">Saved ₹${(savingsPerItem * item.quantity).toFixed(2)}</p>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Trash remove entirely -->
+                        <button onclick="removeWholeItem(${item.product.id}, ${item.variantIndex})" class="absolute top-2.5 right-2.5 text-gray-400 hover:text-bb-orange text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Fill text values
+            const totalSavings = totalOriginalSum - totalSubtotal;
+            const deliveryCharge = totalSubtotal >= threshold ? 0 : 30;
+
+            document.getElementById('billing-subtotal').innerText = `₹${totalOriginalSum.toFixed(2)}`;
+            document.getElementById('billing-savings').innerText = `${totalSavings.toFixed(2)}`;
+            document.getElementById('billing-grand-total').innerText = `₹${(totalSubtotal + deliveryCharge).toFixed(2)}`;
+
+            // Retain catalog lists configurations synchronized
+            filterAndRenderCatalog();
+        }
+
+        function removeWholeItem(productId, variantIdx) {
+            cart = cart.filter(i => !(i.product.id === productId && i.variantIndex === variantIdx));
+            updateBasketCalculation();
+        }
+
+        // Toggle state triggers for Drawer
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const panel = document.getElementById('cart-drawer-panel');
+
+            if (open) {
+                drawer.classList.remove('hidden');
+                setTimeout(() => {
+                    panel.classList.remove('translate-x-full');
+                }, 50);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    drawer.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        // Trigger multi-step checkout wizard
+        function triggerCheckoutWizard() {
+            if (cart.length === 0) {
+                showBasketToast("Please add grocery items to your basket first!", true);
+                return;
+            }
+            toggleCartDrawer(false);
+
+            // Fetch grand total
+            let totalPayable = 0;
+            let totalSavings = 0;
+            cart.forEach(item => {
+                const varObj = item.product.variants[item.variantIndex];
+                totalPayable += (varObj.price * item.quantity);
+                totalSavings += ((varObj.originalPrice - varObj.price) * item.quantity);
+            });
+
+            const deliveryFee = totalPayable >= 499 ? 0 : 30;
+            const finalBill = totalPayable + deliveryFee;
+
+            document.getElementById('checkout-total-payable').innerText = `₹${finalBill.toFixed(2)}`;
+            document.getElementById('checkout-total-savings').innerText = `Total savings saved in slot: ₹${totalSavings.toFixed(2)}`;
+
+            toggleCheckoutModal(true);
+        }
+
+        function toggleCheckoutModal(open) {
+            const modal = document.getElementById('checkout-modal');
+            if(open) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Complete Order placement
+        function submitSlottedOrder(e) {
+            e.preventDefault();
+
+            // Fetch slot time configured
+            const selectedTimeSlot = document.querySelector('input[name="delivery-time"]:checked').value;
+            const dateStr = document.querySelector('input[name="delivery-date"]:checked').closest('label').querySelector('p').innerText;
+
+            // Generate order numbers mock
+            const orderNum = "BB-" + Math.floor(10000000 + Math.random() * 90000000);
+            
+            // Gather final totals
+            let finalBill = 0;
+            cart.forEach(item => {
+                finalBill += (item.product.variants[item.variantIndex].price * item.quantity);
+            });
+            const deliveryFee = finalBill >= 499 ? 0 : 30;
+
+            toggleCheckoutModal(false);
+
+            // Populate Success screen fields
+            document.getElementById('success-order-num').innerText = orderNum;
+            document.getElementById('success-slot').innerText = `${dateStr}, ${selectedTimeSlot}`;
+            document.getElementById('success-total').innerText = `₹${(finalBill + deliveryFee).toFixed(2)}`;
+
+            // Open confirmation screen
+            document.getElementById('success-modal').classList.remove('hidden');
+
+            // Wipe out shopping cart state
+            cart = [];
+            updateBasketCalculation();
+        }
+
+        function dismissSuccessOrder() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        // Onboarding Partner Farm inputs
+        function togglePartnerModal(open) {
+            const modal = document.getElementById('partner-modal');
+            if (open) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handlePartnerAddProduct(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('partner-p-title').value;
+            const category = document.getElementById('partner-p-cat').value;
+            const brand = document.getElementById('partner-p-brand').value;
+            const variantName = document.getElementById('partner-p-var').value;
+            const price = parseInt(document.getElementById('partner-p-price').value);
+            const originalPrice = parseInt(document.getElementById('partner-p-original').value);
+            const express = document.getElementById('partner-p-express').value === "true";
+            const image = document.getElementById('partner-p-img').value;
+            const desc = document.getElementById('partner-p-desc').value;
+
+            if (price > originalPrice) {
+                showBasketToast("Variant price cannot exceed original raw prices!", true);
+                return;
+            }
+
+            // Craft new produce model
+            const generatedId = products.length + 1;
+            const newProduce = {
+                id: generatedId,
+                title,
+                brand,
+                category,
+                image,
+                express,
+                rating: 5.0, // Brand new crops launch high!
+                reviewsCount: 1,
+                desc,
+                variants: [
+                    { name: variantName, price, originalPrice }
+                ]
+            };
+
+            // Insert into local DB
+            products.unshift(newProduce);
+            
+            // Initialize its default variant tracking index
+            productSelectedVariantIndices[generatedId] = 0;
+
+            // Update UI renders
+            renderBrandsList();
+            selectCategory(category);
+
+            // Clear Onboarding modal fields
+            document.getElementById('partner-form').reset();
+            togglePartnerModal(false);
+
+            showBasketToast(`Produce "${title.substring(0, 18)}..." launched live in store!`);
+            window.scrollTo({ top: 400, behavior: 'smooth' });
+        }
+
+        // Location Modal Controls
+        function toggleLocationModal(open) {
+            const modal = document.getElementById('location-modal');
+            if(open) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function saveLocationSelection() {
+            const cityInput = document.getElementById('loc-city').value;
+            const pincodeInput = document.getElementById('loc-pincode').value;
+
+            if (pincodeInput.trim().length !== 6) {
+                showBasketToast("Pincode must contain exactly 6 digits!", true);
+                return;
+            }
+
+            activeCity = cityInput;
+            activePincode = pincodeInput;
+
+            document.getElementById('display-location').innerText = `${cityInput}, ${pincodeInput}`;
+            document.getElementById('display-location-mobile').innerText = `${cityInput} - ${pincodeInput}`;
+
+            toggleLocationModal(false);
+            showBasketToast(`Switched delivery schedule area to ${cityInput}!`);
+        }
+
+        // Mobile specific drawer helpers
+        function toggleMobileFilterPanel(open) {
+            const panel = document.getElementById('mobile-filter-drawer');
+            if (open) {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileExpressFilter() {
+            filterExpressOnly = !filterExpressOnly;
+            
+            const btn = document.getElementById('mob-express-btn');
+            if (filterExpressOnly) {
+                btn.className = "w-full bg-bb-greenLight border border-bb-green text-xs text-bb-green font-bold py-3 rounded-lg flex items-center justify-center gap-2";
+            } else {
+                btn.className = "w-full bg-bb-grayBg border border-bb-border text-xs text-gray-600 font-semibold py-3 rounded-lg flex items-center justify-center gap-2";
+            }
+            
+            filterAndRenderCatalog();
+        }
+
+        function clearFilters() {
+            activeCategory = "All";
+            activePriceFilter = "all";
+            activeSearch = "";
+            filterExpressOnly = false;
+            selectedSort = "popularity";
+            selectedBrandFilter = 'all';
+
+            document.getElementById('desktop-search').value = "";
+            document.getElementById('mobile-search').value = "";
+            document.getElementById('sort-selector').value = "popularity";
+            
+            const expressCheckbox = document.getElementById('express-only');
+            if(expressCheckbox) expressCheckbox.checked = false;
+
+            // Reset brand filters
+            renderBrandsList();
+
+            // Reset price radios
+            const priceRadios = document.getElementsByName('price-filter');
+            priceRadios.forEach(radio => {
+                radio.checked = radio.value === 'all';
+            });
+
+            selectCategory("All");
+            filterAndRenderCatalog();
+        }
+
+        function resetAllFilters() {
+            clearFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Custom notification toast alerts
+        function showBasketToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const toastText = document.getElementById('toast-msg');
+
+            toastText.innerText = msg;
+            if (isError) {
+                icon.className = "fa-solid fa-circle-exclamation text-bb-orange";
+            } else {
+                icon.className = "fa-solid fa-circle-check text-bb-green";
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
